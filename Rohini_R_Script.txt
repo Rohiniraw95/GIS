@@ -1,0 +1,47 @@
+# -------------------------------------------
+# Title: Interactive Mapping of Mosquito Species using Leaflet
+# Author: Rohini P D
+# -------------------------------------------
+
+# Load required libraries
+library(leaflet)
+library(sf)
+library(sp)
+library(htmlwidgets)
+
+# Set working directory
+setwd("C:/Users/rohin/OneDrive/Desktop")
+
+# Load dataset
+map <- read.csv("map_data.csv", header = TRUE, sep = ",")
+
+# Define color palette
+pal <- colorFactor(
+  palette = c("#fec44f","#c51b8a","#99d8c9","#756bb1","#6B8E23",
+              "#B22222","#00FF00","#1874CD","#D2B48C","#8B636C",
+              "#7FFFD4","#7A378B","#FF4500"),
+  domain = map$Species
+)
+
+# Create leaflet map
+m <- leaflet(data = map) %>%
+  addTiles() %>%
+  addProviderTiles("Esri.WorldImagery") %>%
+  addCircleMarkers(
+    lng = ~lon,
+    lat = ~lat,
+    radius = 8,
+    color = ~pal(Species),
+    stroke = FALSE,
+    fillOpacity = 0.8
+  ) %>%
+  addLegend(
+    position = "bottomright",
+    pal = pal,
+    values = ~Species,
+    title = "Mosquito Species",
+    opacity = 1
+  )
+
+# Save map
+saveWidget(m, "kavaratti_leaflet_map.html", selfcontained = TRUE)
